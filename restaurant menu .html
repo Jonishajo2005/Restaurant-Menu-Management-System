@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Restaurant Menu Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a1154aa, #a53a5c);
+            min-height: 100vh;
+            padding: 30px;
+            color: #fff;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .admin-toggle {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .admin-toggle button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background: #ffd369;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .admin-toggle button:hover {
+            background: #ffb703;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .menu-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .menu-card h3 {
+            margin-bottom: 10px;
+            color: #ffd369;
+        }
+
+        .price {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .admin-controls {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .admin-controls button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 10px;
+            margin-right: 5px;
+            cursor: pointer;
+        }
+
+        .edit {
+            background: #00b4d8;
+            color: #fff;
+        }
+
+        .delete {
+            background: #ef233c;
+            color: #fff;
+        }
+
+        .admin-panel {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .admin-panel h2 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .admin-panel input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 15px;
+            border: none;
+            outline: none;
+        }
+
+        .admin-panel button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            background: #ffd369;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1 bgcolor="red">🍽 Restaurant Menu Management</h1>
+
+        <div class="admin-toggle">
+            <button onclick="toggleAdmin()">Admin Mode</button>
+        </div>
+
+        <div class="admin-panel" id="adminPanel">
+            <h2>Add / Update Menu Item</h2>
+            <input type="text" id="itemName" placeholder="🍔 Item Name">
+            <input type="number" id="itemPrice" placeholder="💰 Price">
+            <button onclick="addItem()">Save Item</button>
+        </div>
+
+        <div class="menu" id="menuList">
+            
+        </div>
+    </div>
+
+    <script>
+        let adminMode = false;
+        let editIndex = null;
+
+        let menuItems = [
+            { name: "Royal Chicken Biryani", price: 250 },
+            { name: "Classic Veg Burger", price: 120 },
+            { name: "Ancient Masala Dosa", price: 90 }
+        ];
+
+        function toggleAdmin() {
+            adminMode = !adminMode;
+            document.getElementById("adminPanel").style.display = adminMode ? "block" : "none";
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const menu = document.getElementById("menuList");
+            menu.innerHTML = "";
+
+            menuItems.forEach((item, index) => {
+                const card = document.createElement("div");
+                card.className = "menu-card";
+
+                card.innerHTML = `
+          <h3>${item.name}</h3>
+          <p class="price">₹${item.price}</p>
+          <div class="admin-controls" style="display:${adminMode ? 'block' : 'none'}">
+            <button class="edit" onclick="editItem(${index})">Edit</button>
+            <button class="delete" onclick="deleteItem(${index})">Delete</button>
+          </div>
+        `;
+
+                menu.appendChild(card);
+            });
+        }
+
+        function addItem() {
+            const name = document.getElementById("itemName").value;
+            const price = document.getElementById("itemPrice").value;
+
+            if (name === "" || price === "") {
+                alert("Please fill all fields");
+                return;
+            }
+
+            if (editIndex === null) {
+                menuItems.push({ name, price });
+            } else {
+                menuItems[editIndex] = { name, price };
+                editIndex = null;
+            }
+
+            document.getElementById("itemName").value = "";
+            document.getElementById("itemPrice").value = "";
+
+            renderMenu();
+        }
+
+        function editItem(index) {
+            document.getElementById("itemName").value = menuItems[index].name;
+            document.getElementById("itemPrice").value = menuItems[index].price;
+            editIndex = index;
+        }
+
+        function deleteItem(index) {
+            if (confirm("Delete this item?")) {
+                menuItems.splice(index, 1);
+                renderMenu();
+            }
+        }
+
+        renderMenu();
+    </script>
+
+</body>
+
+</html>
